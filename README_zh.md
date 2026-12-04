@@ -19,8 +19,6 @@
 
 ## 界面截图
 
-> 提交 Obsidian 官方插件社区前，请按 `docs/PUBLISHING_GUIDE.md` 补齐以下 4 张截图到 `docs/images/`（注意遮挡真实域名与密码）：
-
 1. **发布前智能预检弹窗**（`docs/images/preflight-modal.png`）
 
    ![发布前智能预检弹窗](docs/images/preflight-modal.png)
@@ -29,9 +27,9 @@
 
    ![安全护栏拦截提示](docs/images/security-guard.png)
 
-3. **发布完成与 Front-matter 自动回写**（`docs/images/publish-success.png`）
+3. **分类与发布行为设置**（`docs/images/publish-success.png`）
 
-   ![发布完成与 Front-matter 回写](docs/images/publish-success.png)
+   ![分类与发布行为设置](docs/images/publish-success.png)
 
 4. **插件设置界面**（`docs/images/settings.png`）
 

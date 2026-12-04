@@ -20,8 +20,6 @@ Publish Obsidian notes to **Typecho** via XML-RPC with zero external AI dependen
 
 ## Screenshots
 
-> Add your screenshots to `docs/images/` before submitting to Obsidian Community Plugins (remember to mask real domains or passwords).
-
 1. **Preflight confirmation modal** (`docs/images/preflight-modal.png`)
 
    ![Preflight confirmation modal](docs/images/preflight-modal.png)
@@ -30,9 +28,9 @@ Publish Obsidian notes to **Typecho** via XML-RPC with zero external AI dependen
 
    ![Security guardrail alert](docs/images/security-guard.png)
 
-3. **Publish complete & front-matter write-back** (`docs/images/publish-success.png`)
+3. **Classification & workflow settings** (`docs/images/publish-success.png`)
 
-   ![Publish complete and front-matter write-back](docs/images/publish-success.png)
+   ![Classification & workflow settings](docs/images/publish-success.png)
 
 4. **Plugin settings** (`docs/images/settings.png`)
 
