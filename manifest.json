@@ -1,0 +1,10 @@
+{
+  "id": "typecho-smart-publisher",
+  "name": "Typecho Smart Publisher",
+  "version": "1.0.0",
+  "minAppVersion": "1.4.0",
+  "description": "Publish notes to Typecho via XML-RPC with local auto-classification, secret scanning, page-overwrite protection, and automatic image upload.",
+  "author": "lntomF",
+  "authorUrl": "https://github.com/lntomF",
+  "isDesktopOnly": false
+}
