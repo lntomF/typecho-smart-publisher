@@ -25,6 +25,12 @@ import {
 } from "./types";
 import { TypechoXmlRpcClient } from "./xmlrpc";
 
+function toScalarString(val: unknown): string {
+  if (typeof val === "string") return val;
+  if (typeof val === "number" || typeof val === "boolean") return String(val);
+  return "";
+}
+
 export default class TypechoSmartPublisherPlugin extends Plugin {
   settings: PluginSettings = { ...DEFAULT_SETTINGS };
 
@@ -70,7 +76,10 @@ export default class TypechoSmartPublisherPlugin extends Plugin {
   }
 
   async loadSettings(): Promise<void> {
-    this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+    const raw: unknown = await this.loadData();
+    const saved =
+      raw && typeof raw === "object" ? (raw as Partial<PluginSettings>) : {};
+    this.settings = { ...DEFAULT_SETTINGS, ...saved };
     if (!this.settings.publishLedger) {
       this.settings.publishLedger = {};
     }
@@ -110,9 +119,14 @@ export default class TypechoSmartPublisherPlugin extends Plugin {
 
   private getTaxonomyConfig(): TaxonomyConfig {
     try {
-      const parsed = JSON.parse(this.settings.taxonomyJson) as TaxonomyConfig;
-      if (parsed && typeof parsed === "object" && parsed.categories) {
-        return parsed;
+      const parsed: unknown = JSON.parse(this.settings.taxonomyJson);
+      if (
+        parsed &&
+        typeof parsed === "object" &&
+        "categories" in parsed &&
+        parsed.categories
+      ) {
+        return parsed as TaxonomyConfig;
       }
     } catch {
       // fallback to default taxonomy
@@ -149,17 +163,20 @@ export default class TypechoSmartPublisherPlugin extends Plugin {
 
   private parseVaultNote(file: TFile, rawText: string): ParsedNote {
     const cache = this.app.metadataCache.getFileCache(file);
-    const fm = (cache?.frontmatter || {}) as Record<string, unknown>;
+    const fm: Record<string, unknown> = cache?.frontmatter
+      ? { ...cache.frontmatter }
+      : {};
     const body = stripFrontmatter(rawText);
 
-    const title = String(fm.title || "").trim() || extractTitleFallback(body, file.basename);
-    const rawPid = fm.post_id;
-    const postId =
-      rawPid !== undefined && rawPid !== null && String(rawPid).trim()
-        ? String(rawPid).trim()
-        : null;
+    const title =
+      toScalarString(fm.title).trim() || extractTitleFallback(body, file.basename);
+    const rawPid = toScalarString(fm.post_id).trim();
+    const postId = rawPid || null;
 
     const extractedImages = this.resolveNoteImages(extractImageRefs(body), file.path);
+
+    const statusStr = toScalarString(fm.status).trim();
+    const slugStr = toScalarString(fm.slug).trim();
 
     return {
       filePath: file.path,
@@ -168,8 +185,8 @@ export default class TypechoSmartPublisherPlugin extends Plugin {
       postId,
       existingCategories: asStringList(fm.categories),
       existingTags: asStringList(fm.tags),
-      existingStatus: fm.status ? String(fm.status).trim() : null,
-      existingSlug: fm.slug ? String(fm.slug).trim() : null,
+      existingStatus: statusStr || null,
+      existingSlug: slugStr || null,
       images: extractedImages,
       contentHash: simpleContentHash(rawText),
     };
@@ -349,16 +366,19 @@ export default class TypechoSmartPublisherPlugin extends Plugin {
 
     let wroteBack = false;
     if (this.settings.writeBackFrontmatter) {
-      await this.app.fileManager.processFrontMatter(file, (fm) => {
-        fm.title = payload.title;
-        fm.categories = payload.categories;
-        fm.tags = payload.tags;
-        fm.post_id = postId;
-        fm.status = payload.status;
-        if (payload.slug) {
-          fm.slug = payload.slug;
+      await this.app.fileManager.processFrontMatter(
+        file,
+        (fm: Record<string, unknown>) => {
+          fm.title = payload.title;
+          fm.categories = payload.categories;
+          fm.tags = payload.tags;
+          fm.post_id = postId;
+          fm.status = payload.status;
+          if (payload.slug) {
+            fm.slug = payload.slug;
+          }
         }
-      });
+      );
       wroteBack = true;
     }
 

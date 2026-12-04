@@ -90,7 +90,7 @@ export class PublishConfirmModal extends Modal {
     });
 
     const header = contentEl.createDiv({ cls: "tsp-header" });
-    header.createEl("div", { text: msg.modalTitle, cls: "tsp-title" });
+    header.createDiv({ text: msg.modalTitle, cls: "tsp-title" });
 
     const badges = header.createDiv({ cls: "tsp-badges" });
     const verdictText =
@@ -316,7 +316,7 @@ export class PublishConfirmModal extends Modal {
     const { contentEl, msg } = this;
     contentEl.empty();
     const box = contentEl.createDiv({ cls: "tsp-success-box" });
-    box.createEl("div", { text: msg.successHeading, cls: "tsp-title" });
+    box.createDiv({ text: msg.successHeading, cls: "tsp-title" });
     box.createDiv({
       text: msg.successMeta(info.actionExecuted, info.postId, info.status),
       cls: "tsp-hint",

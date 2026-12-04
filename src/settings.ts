@@ -72,19 +72,24 @@ export class TypechoSmartPublisherSettingTab extends PluginSettingTab {
       .setName(msg.settingsTestConnName)
       .setDesc(msg.settingsTestConnDesc)
       .addButton((btn) =>
-        btn.setButtonText(msg.settingsTestConnBtn).onClick(async () => {
-          btn.setDisabled(true);
-          btn.setButtonText(msg.settingsTestConnTesting);
-          try {
-            const site = await this.plugin.createClient().fetchSiteTaxonomy();
-            new Notice(msg.settingsTestConnOk(site.categories.length, site.recentPosts.length), 5000);
-          } catch (err) {
-            const errText = err instanceof Error ? err.message : String(err);
-            new Notice(msg.settingsTestConnFail(errText), 6000);
-          } finally {
-            btn.setDisabled(false);
-            btn.setButtonText(msg.settingsTestConnBtn);
-          }
+        btn.setButtonText(msg.settingsTestConnBtn).onClick(() => {
+          void (async () => {
+            btn.setDisabled(true);
+            btn.setButtonText(msg.settingsTestConnTesting);
+            try {
+              const site = await this.plugin.createClient().fetchSiteTaxonomy();
+              new Notice(
+                msg.settingsTestConnOk(site.categories.length, site.recentPosts.length),
+                5000
+              );
+            } catch (err) {
+              const errText = err instanceof Error ? err.message : String(err);
+              new Notice(msg.settingsTestConnFail(errText), 6000);
+            } finally {
+              btn.setDisabled(false);
+              btn.setButtonText(msg.settingsTestConnBtn);
+            }
+          })();
         })
       );
 
@@ -132,11 +137,13 @@ export class TypechoSmartPublisherSettingTab extends PluginSettingTab {
       .setName(msg.settingsTaxonomyName)
       .setDesc(msg.settingsTaxonomyDesc)
       .addButton((btn) =>
-        btn.setButtonText(msg.settingsResetTaxonomyBtn).onClick(async () => {
-          this.plugin.settings.taxonomyJson = JSON.stringify(DEFAULT_TAXONOMY, null, 2);
-          await this.plugin.saveSettings();
-          new Notice(msg.settingsTaxonomyReset);
-          this.display();
+        btn.setButtonText(msg.settingsResetTaxonomyBtn).onClick(() => {
+          void (async () => {
+            this.plugin.settings.taxonomyJson = JSON.stringify(DEFAULT_TAXONOMY, null, 2);
+            await this.plugin.saveSettings();
+            new Notice(msg.settingsTaxonomyReset);
+            this.display();
+          })();
         })
       );
 
@@ -145,15 +152,17 @@ export class TypechoSmartPublisherSettingTab extends PluginSettingTab {
     });
     textarea.value = this.plugin.settings.taxonomyJson;
     textarea.rows = 14;
-    textarea.addEventListener("change", async () => {
-      try {
-        JSON.parse(textarea.value);
-        this.plugin.settings.taxonomyJson = textarea.value;
-        await this.plugin.saveSettings();
-        new Notice(msg.settingsTaxonomySaved);
-      } catch {
-        new Notice(msg.settingsTaxonomyInvalid, 5000);
-      }
+    textarea.addEventListener("change", () => {
+      void (async () => {
+        try {
+          JSON.parse(textarea.value);
+          this.plugin.settings.taxonomyJson = textarea.value;
+          await this.plugin.saveSettings();
+          new Notice(msg.settingsTaxonomySaved);
+        } catch {
+          new Notice(msg.settingsTaxonomyInvalid, 5000);
+        }
+      })();
     });
   }
 }

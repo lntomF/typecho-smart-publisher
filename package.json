@@ -1,6 +1,6 @@
 {
   "name": "typecho-smart-publisher",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Smart Typecho publisher with local auto-classification, secret guardrails, independent preflight review, and automatic image upload.",
   "main": "main.js",
   "scripts": {
