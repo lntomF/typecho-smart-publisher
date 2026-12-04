@@ -213,6 +213,11 @@ export class TypechoXmlRpcClient {
       },
       body,
     });
+    if (res.status === 413) {
+      throw new Error(
+        "HTTP 413 (Request Entity Too Large): payload exceeds server upload limit. Increase Nginx client_max_body_size and PHP post_max_size/upload_max_filesize, or compress large images."
+      );
+    }
     if (res.status >= 400) {
       throw new Error(`HTTP ${res.status} from XML-RPC endpoint.`);
     }
@@ -313,16 +318,21 @@ export class TypechoXmlRpcClient {
       bits: { __xmlrpc_base64__: base64Data },
       overwrite: true,
     };
-    const res = await this.call("metaWeblog.newMediaObject", [
-      1,
-      this.username,
-      this.password,
-      payload,
-    ]);
-    if (!res || typeof res !== "object" || Array.isArray(res) || !("url" in res) || !res.url) {
-      throw new Error("Typecho newMediaObject did not return a valid URL.");
+    try {
+      const res = await this.call("metaWeblog.newMediaObject", [
+        1,
+        this.username,
+        this.password,
+        payload,
+      ]);
+      if (!res || typeof res !== "object" || Array.isArray(res) || !("url" in res) || !res.url) {
+        throw new Error("Typecho newMediaObject did not return a valid URL.");
+      }
+      return String(res.url);
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : String(err);
+      throw new Error(`Image "${filename}" upload failed: ${detail}`);
     }
-    return String(res.url);
   }
 
   async createPost(params: {

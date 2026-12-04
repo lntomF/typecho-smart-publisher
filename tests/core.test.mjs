@@ -142,6 +142,21 @@ describe("XML-RPC serialization and parsing", () => {
     assert.equal(created.liveUrl, "https://example.com/index.php/archives/42/");
     assert.ok(calls.some((c) => c.includes("&lt;!--markdown--&gt;World")));
   });
+
+  it("surfaces filename and HTTP 413 guidance on oversized media upload", async () => {
+    const client = new core.TypechoXmlRpcClient(
+      "https://example.com",
+      "https://example.com/index.php/action/xmlrpc",
+      "admin",
+      "secret",
+      async () => ({ status: 413, text: "413 Request Entity Too Large" })
+    );
+
+    await assert.rejects(
+      () => client.uploadMedia("big-chart.png", "AQID", "image/png"),
+      /Image "big-chart\.png" upload failed: HTTP 413.*client_max_body_size/
+    );
+  });
 });
 
 describe("Markdown image extraction & outbound rewriting", () => {
