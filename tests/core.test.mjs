@@ -44,19 +44,23 @@ after(() => {
 
 describe("XML-RPC serialization and parsing", () => {
   it("builds XML-RPC request with UTF-8 strings and base64 binary", () => {
+    const longB64 = "A".repeat(160);
     const xml = core.buildXmlRpcCall("metaWeblog.newMediaObject", [
       1,
       "user",
       "pass",
       {
         name: "photo & test.png",
-        bits: { __xmlrpc_base64__: "AQID" },
+        bits: { __xmlrpc_base64__: longB64 },
         overwrite: true,
       },
     ]);
+    assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<methodCall>\n'));
     assert.match(xml, /<methodName>metaWeblog\.newMediaObject<\/methodName>/);
     assert.match(xml, /photo &amp; test\.png/);
-    assert.match(xml, /<base64>AQID<\/base64>/);
+    const b64Match = /<base64>\n([\s\S]*?)\n<\/base64>/.exec(xml);
+    assert.ok(b64Match);
+    assert.ok(b64Match[1].split("\n").every((line) => line.length <= 76));
     assert.match(xml, /<boolean>1<\/boolean>/);
   });
 

@@ -57,8 +57,13 @@ function encodeValue(val: XmlRpcValue): string {
   if (typeof val === "string") {
     return `<value><string>${escapeXml(val)}</string></value>`;
   }
-  if (typeof val === "object" && "__xmlrpc_base64__" in val) {
-    return `<value><base64>${val.__xmlrpc_base64__}</base64></value>`;
+  if (
+    typeof val === "object" &&
+    "__xmlrpc_base64__" in val &&
+    typeof val.__xmlrpc_base64__ === "string"
+  ) {
+    const wrapped = val.__xmlrpc_base64__.replace(/(.{76})/g, "$1\n").trimEnd();
+    return `<value><base64>\n${wrapped}\n</base64></value>`;
   }
   if (Array.isArray(val)) {
     const items = val.map((item) => encodeValue(item)).join("");
@@ -71,10 +76,10 @@ function encodeValue(val: XmlRpcValue): string {
 }
 
 export function buildXmlRpcCall(methodName: string, params: XmlRpcValue[]): string {
-  const paramsXml = params.map((p) => `<param>${encodeValue(p)}</param>`).join("");
-  return `<?xml version="1.0" encoding="UTF-8"?><methodCall><methodName>${escapeXml(
+  const paramsXml = params.map((p) => `<param>\n${encodeValue(p)}\n</param>`).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<methodCall>\n<methodName>${escapeXml(
     methodName
-  )}</methodName><params>${paramsXml}</params></methodCall>`;
+  )}</methodName>\n<params>\n${paramsXml}\n</params>\n</methodCall>`;
 }
 
 interface XmlNode {
@@ -219,7 +224,13 @@ export class TypechoXmlRpcClient {
       );
     }
     if (res.status >= 400) {
-      throw new Error(`HTTP ${res.status} from XML-RPC endpoint.`);
+      const cleanSnippet = (res.text || "")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 160);
+      const detail = cleanSnippet ? ` (${cleanSnippet})` : "";
+      throw new Error(`HTTP ${res.status} from XML-RPC endpoint.${detail}`);
     }
     return parseXmlRpcResponse(res.text);
   }
